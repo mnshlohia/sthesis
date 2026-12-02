@@ -1,0 +1,9 @@
+yfinance>=0.2.50
+pandas>=2.2
+numpy
+pyyaml
+requests
+feedparser
+beautifulsoup4
+lxml
+markdown

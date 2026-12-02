@@ -1,0 +1,4 @@
+id,date_made,symbol,kind,level,horizon_date,prob,statement,resolved,outcome,resolved_close,brier
+1,2026-12-02,^NSEI,close_above,25500.0,2026-12-10,0.65,"Nifty holds 25,500 through next week",False,,,
+2,2026-12-02,NVDA,close_above,124.5,2026-12-17,0.75,NVDA holds $124.5 swing support for 2 weeks,False,,,
+3,2026-12-02,BTC-USD,close_below,81079.79,2026-12-31,0.85,"BTC stays below $81,080 resistance for a month",False,,,

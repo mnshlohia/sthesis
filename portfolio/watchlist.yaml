@@ -1,0 +1,7 @@
+# Opportunity universe. buy_zone = [low, high] in local currency; why = your thesis in one line.
+watchlist:
+  - {symbol: BAJFINANCE, yf: BAJFINANCE.NS, asset_class: in_equity, why: "Compounder; buy on valuation reset", buy_zone: [800, 900]}
+  - {symbol: POLYCAB, yf: POLYCAB.NS, asset_class: in_equity, why: "Capex + housing cycle beneficiary"}
+  - {symbol: DMART, yf: DMART.NS, asset_class: in_equity, why: "Quality retail; wait for P/E < 70"}
+  - {symbol: GOOGL, yf: GOOGL, asset_class: us_equity, why: "AI + search moat at market multiple"}
+  - {symbol: TSM, yf: TSM, asset_class: us_equity, why: "Picks-and-shovels for AI"}

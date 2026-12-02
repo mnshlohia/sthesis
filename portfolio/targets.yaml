@@ -1,0 +1,2 @@
+# Target allocation (% of portfolio). Drift > 5pp triggers a rebalance alert. Edit to your plan.
+asset_class_targets: {in_equity: 40, mf_equity: 25, us_equity: 20, gold: 10, crypto: 5}

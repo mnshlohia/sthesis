@@ -1,0 +1,19 @@
+# ⚠️ EXAMPLE PORTFOLIO — replace with real INDmoney holdings (share screenshots; Claude rewrites this file).
+# asset_class: in_equity | us_equity | mf_equity | mf_debt | etf | gold | crypto
+# yf = Yahoo Finance symbol (.NS for NSE, .BO for BSE, plain for US, BTC-USD for crypto)
+# amfi_code = mutual fund scheme code (find: python scripts/fetch_mf.py search <fund name>)
+# screener = screener.in code if different from symbol
+as_of: 2026-12-02
+source: example
+base_currency: INR
+holdings:
+  - {symbol: RELIANCE, name: Reliance Industries, asset_class: in_equity, yf: RELIANCE.NS, qty: 20, avg_cost: 1250, currency: INR, buy_date: 2024-03-15, sector: Energy}
+  - {symbol: HDFCBANK, name: HDFC Bank, asset_class: in_equity, yf: HDFCBANK.NS, qty: 50, avg_cost: 780, currency: INR, buy_date: 2025-01-10, sector: Financials}
+  - {symbol: TCS, name: Tata Consultancy Services, asset_class: in_equity, yf: TCS.NS, qty: 8, avg_cost: 3900, currency: INR, buy_date: 2024-09-01, sector: IT}
+  - {symbol: TRENT, name: Trent Ltd, asset_class: in_equity, yf: TRENT.NS, qty: 5, avg_cost: 6200, currency: INR, buy_date: 2026-01-20, sector: Consumer}
+  - {symbol: MSFT, name: Microsoft, asset_class: us_equity, yf: MSFT, qty: 3, avg_cost: 410, currency: USD, buy_date: 2024-11-05, sector: Tech}
+  - {symbol: NVDA, name: Nvidia, asset_class: us_equity, yf: NVDA, qty: 10, avg_cost: 120, currency: USD, buy_date: 2025-02-14, sector: Tech}
+  - {symbol: PPFAS_FLEXI, name: Parag Parikh Flexi Cap Direct, asset_class: mf_equity, amfi_code: 122639, units: 400, avg_cost: 75, currency: INR, buy_date: 2024-01-05, sector: Diversified}
+  - {symbol: NIPPON_N50, name: Nippon India Nifty 50 Index Direct, asset_class: mf_equity, amfi_code: 118741, units: 600, avg_cost: 38, currency: INR, buy_date: 2025-06-01, sector: Diversified}
+  - {symbol: GOLDBEES, name: Nippon Gold BeES ETF, asset_class: gold, yf: GOLDBEES.NS, qty: 300, avg_cost: 62, currency: INR, buy_date: 2025-04-10, sector: Gold}
+  - {symbol: BTC, name: Bitcoin, asset_class: crypto, yf: BTC-USD, qty: 0.01, avg_cost: 70000, currency: USD, buy_date: 2025-03-01, sector: Crypto, news_query: Bitcoin}
