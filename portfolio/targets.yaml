@@ -1,2 +1,13 @@
-# Target allocation (% of portfolio). Drift > 5pp triggers a rebalance alert. Edit to your plan.
-asset_class_targets: {in_equity: 40, mf_equity: 25, us_equity: 20, gold: 10, crypto: 5}
+# Your investment policy. The decision engine (scripts/decide.py) and forecasts follow these numbers.
+risk_profile: moderate
+asset_class_targets: {in_equity: 40, mf_equity: 25, us_equity: 20, gold: 10, crypto: 5}   # % of portfolio
+max_position_pct: 10          # single stock cap
+max_sector_pct: 30            # stocks only; US Tech + Indian IT count separately unless you merge sectors
+max_crypto_pct: 10            # per coin
+max_drawdown_tolerance_pct: 25  # if the 3M bad case (5th pct) is worse than this, the brief says de-risk
+rebalance_band_pp: 2          # ignore drifts smaller than this (avoids churn)
+min_trade_inr: 2000
+max_trades_per_day: 6
+slab_rate: 0.30               # your income-tax slab, used for US STCG
+# Long-run expected annual return in INR (prior for forecasts; history is demeaned). Be conservative.
+expected_returns: {in_equity: 0.11, mf_equity: 0.11, etf: 0.10, us_equity: 0.11, gold: 0.07, crypto: 0.05, mf_debt: 0.07}

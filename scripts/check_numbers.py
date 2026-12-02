@@ -32,13 +32,22 @@ def main(brief: str, ctx: str | None = None) -> int:
     text = Path(brief).read_text()
     text = re.sub(r"\d{4}-\d{2}-\d{2}", "", text)  # dates
     bad = []
-    for m in re.finditer(r"-?\d[\d,]*\.\d+|-?\d{1,3}(?:,\d{2,3})+|-?\d{4,}", text):
-        v = float(m.group().replace(",", ""))
-        if 1900 <= v <= 2100 or abs(v) < 1:
+    # Optional explicit sign (ASCII or Unicode minus, plus) and currency symbol before the number.
+    for m in re.finditer(r"([+\-−])?\s?[₹$]?(\d[\d,]*\.\d+|\d{1,3}(?:,\d{2,3})+|\d{4,})", text):
+        sign, num = m.group(1), m.group(2)
+        v = float(num.replace(",", ""))
+        if 1900 <= v <= 2100 or v < 1:
             continue
-        if not any(abs(abs(v) - abs(k)) <= max(abs(k) * 0.01, 0.05) for k in known):
+        if sign in ("-", "−"):
+            v = -v
+        tol = lambda k: max(abs(k) * 0.01, 0.05)
+        if sign:  # explicit sign → must match signed (catches "−₹16,087" when context says +16087)
+            ok = any(abs(v - k) <= tol(k) for k in known)
+        else:
+            ok = any(abs(abs(v) - abs(k)) <= tol(k) for k in known)
+        if not ok:
             # allow sums of two context numbers (e.g. derived totals) only if exact-ish
-            bad.append(m.group())
+            bad.append(m.group().strip())
     if bad:
         print("NOT FOUND in context (verify or remove):", sorted(set(bad)))
         return 1

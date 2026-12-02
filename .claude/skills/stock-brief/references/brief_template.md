@@ -1,4 +1,4 @@
-# Brief template (target: 2-minute phone read, ≤ 700 words)
+# Brief template (target: 3-minute phone read, ≤ 900 words)
 
 ```markdown
 # 📈 Morning Brief — {Weekday, DD Mon YYYY}
@@ -26,15 +26,34 @@
 - {Allocation one-liner: asset class % and drift vs target if > 5pp}
 - {Risk one-liner: top-5 = X%, effective positions = N, 1y max DD = Y%, 1-day VaR95 ≈ ₹Z}
 
+## 🔮 Where your portfolio can go (model odds, no trades)
+| Horizon | P(up) | Likely range (25–75%) | Bad case (1-in-20) | Good case (1-in-20) |
+|---|---|---|---|---|
+| 1 month | {p_up}% | ₹{p25} to ₹{p75} | ₹{p5} | ₹{p95} |
+| 3 months | | | | |
+| 1 year | | | | |
+
+- **Stress:** {worst historical 1M at today's weights} · {the biggest factor shock, e.g. "a Nasdaq −15% month ≈ −₹60k"}
+- {If risk_gate = too_risky_for_profile: "⚠️ 3M bad case X% exceeds your 25% tolerance — the trade plan de-risks."}
+
+## 🛒 Trade plan
+1. **SELL {qty} {SYMBOL}** {price condition} · ≈₹{value} · tax ≈₹{tax} ({term}) — {reason in plain words}
+2. **BUY {qty/₹} {SYMBOL}** {limit} · ≈₹{value} · invalid if {stop} — {reason}
+(Max 6. Sells first. If none: "No trades — portfolio is within your rules.")
+
+- **Net:** sells ₹{sell_total} · buys ₹{buy_total} · est. tax ₹{tax_total} · {funding/parked cash note}
+- **Why:** 3M bad case ₹{p5_before} → ₹{p5_after}; P(loss >10%) {before}% → {after}%; median ₹{p50_before} → ₹{p50_after}.
+- {Deferred to tomorrow: …} {Claude's one-line challenge if context contradicts a trade}
+
 ## ⚠️ Action alerts (ranked)
 1. **{SYMBOL} — {what happened}.** {Why it matters in 1 line, with the numbers.} → **{Action with level}**
 2. ...
-(Max 5. If none: "No action needed.")
+(Max 5, excluding items already in the trade plan. If none: "No other action needed.")
 
 ## Holdings
-| Holding | Px | 1D | vs cost | Stage | RSI | Fund. | Verdict |
+| Holding | Px | vs cost | Wt | Score | P(up 1M) | 1M range (5–95%) | Verdict |
 |---|---|---|---|---|---|---|---|
-{Fund. = one word: Strong / OK / Weak / Rich (expensive) / n/a. Verdict = Hold · Add < X · Trim > Y · Review · Exit?}
+{Score = decide.py 0–100. Verdict must agree with the trade plan: Sell N / Buy N / Hold · Add < X · Trim > Y · Review.}
 
 ## 💡 Opportunities
 - **{SYMBOL}** — {why now (signal + fundamental)}. Entry {zone}. Wrong if {invalidation}.
@@ -46,7 +65,7 @@
 | | {e.g. Nifty closes above 26,000} | 60% | {date} |
 
 ## 📊 Scorecard
-{Resolved this week: N, hit rate, Brier (lower is better; 0.25 = coin flip). One line on calibration drift.}
+{Calls: resolved N, hit rate, Brier (0.25 = coin flip). Recommendations: win rate vs benchmark 1M/3M. Forecast bands: coverage 25–75% (target 50%) and 5–95% (target 90%). Say "not enough data yet" until ≥ 10 resolved.}
 
 ## 🧠 Bias check
 {One line, specific: e.g. "3 of your 4 losers are down >30% and you haven't reviewed their thesis — sunk-cost risk."}

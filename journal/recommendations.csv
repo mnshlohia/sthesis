@@ -1,0 +1,6 @@
+date_made,symbol,side,price_at_rec,bench,reason,ret_1m,bench_1m,win_1m,ret_3m,bench_3m,win_3m
+2026-12-02,NVDA,SELL,152.65,^GSPC,"26.4% vs your 10% cap; step 1 of 2: trim half the excess now, rest next month",,,,,,
+2026-12-02,MSFT,SELL,476.69,^GSPC,"24.7% vs your 10% cap; step 1 of 2: trim half the excess now, rest next month",,,,,,
+2026-12-02,BTC-USD,SELL,59740.68,^NSEI,crypto is +5.3pp vs your 5% target,,,,,,
+2026-12-02,TCS.NS,BUY,2598.85,^NSEI,score 72 with 5 strong pillars supports ~8.3%; in_equity not over target,,,,,,
+2026-12-02,HDFCBANK.NS,BUY,859.37,^NSEI,"redeploy trim proceeds: in_equity under target, score 80",,,,,,

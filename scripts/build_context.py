@@ -11,7 +11,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
 
+import decide
 import fetch_fundamentals
+import forecast
 import fetch_market
 import fetch_mf
 import fetch_news
@@ -33,12 +35,16 @@ def analyze_holding(h: dict, benches: dict, fast: bool) -> dict:
         out["series"] = mf.pop("series", None)
         out["mf"] = mf
         out["price"] = {"price": mf.get("nav"), "chg_1d_pct": mf.get("ret_1d_pct"), "date": mf.get("nav_date")}
+        if out["series"] is not None and len(out["series"]) > 260:  # trend/momentum from NAV history
+            nav = out["series"]
+            df = pd.DataFrame({"Open": nav, "High": nav, "Low": nav, "Close": nav, "Volume": 0.0})
+            out["technicals"] = technicals.analyze(df, benches.get("^NSEI"))
         return out
     sym = h.get("yf")
     if not sym:
         out["error"] = "no yf symbol / amfi_code"
         return out
-    df = history(sym, "2y")
+    df = history(sym, "5y")  # 5y for stress tests; technicals use the tail
     if df is None:
         out["error"] = f"no price data for {sym}"
         return out
@@ -131,6 +137,34 @@ def main(fast: bool = False) -> dict:
                 s = s * usd["Close"].reindex(s.index).ffill()  # INR-investor returns incl. FX
             series[x["holding"]["symbol"]] = s
     nifty = benches["^NSEI"]["Close"] if benches.get("^NSEI") is not None else None
+    cfg = load_yaml("portfolio/targets.yaml")
+    alert_list = alerts(rows, pf)
+
+    # Decide → forecast (with score tilt) → trade plan → forecast after trades
+    scores, tplan = decide.run(rows, pf, alert_list, cfg, usdinr)
+    factors = {}
+    for sym in ("^NSEI", "^IXIC", "USDINR=X", "BTC-USD"):
+        h5 = history(sym, "5y")
+        if h5 is not None:
+            factors[sym] = h5["Close"]
+    fc = forecast.run(series, pf, factors, cfg.get("expected_returns"), {k: v["score"] for k, v in scores.items()})
+    sims, cols = fc.pop("_sims"), fc.pop("_cols")
+    w_after = tplan.pop("_weights_after"); cash_after = tplan.pop("_cash_after_inr")
+    total_v = float(pf["value_inr"].sum())
+    after = forecast.portfolio_dist(sims, cols, w_after, total_v, cash_frac=cash_after / total_v if total_v else 0)
+    tplan["before_vs_after"] = {
+        h: {"p_loss_gt10_before": fc["portfolio"][h]["p_loss_gt10"], "p_loss_gt10_after": after[h]["p_loss_gt10"],
+            "p5_inr_before": fc["portfolio"][h]["inr"]["p5"], "p5_inr_after": after[h]["inr"]["p5"],
+            "p50_inr_before": fc["portfolio"][h]["inr"]["p50"], "p50_inr_after": after[h]["inr"]["p50"]}
+        for h in ("1M", "3M", "1Y")}
+    tol = cfg.get("max_drawdown_tolerance_pct", 25)
+    p5_3m = fc["portfolio"]["3M"]["pct"]["p5"]
+    fc["risk_gate"] = {"tolerance_pct": tol, "bad_case_3m_pct": p5_3m,
+                       "status": "ok" if p5_3m is None or p5_3m > -tol else "too_risky_for_profile"}
+    for x in rows:
+        s_ = x["holding"]["symbol"]
+        x["decision"] = scores.get(s_)
+        x["forecast"] = fc["holdings"].get(s_)
 
     as_of = hold.get("as_of")
     ctx = {
@@ -147,14 +181,16 @@ def main(fast: bool = False) -> dict:
             "allocation_drift": portfolio.drift(pf, load_yaml("portfolio/targets.yaml").get("asset_class_targets", {})),
         },
         "holdings_detail": rows,
-        "alerts": alerts(rows, pf),
+        "alerts": alert_list,
+        "forecast": {k: v for k, v in fc.items() if k != "holdings"},
+        "trade_plan": tplan,
         "watchlist_scan": scan_watchlist(benches, fast),
         "journal": journal.score(),
         "news_market": {} if fast else fetch_news.market(),
     }
     path = ROOT / "data" / f"context_{TODAY.isoformat()}.json"
     write_json(path, ctx)
-    print(f"wrote {path.relative_to(ROOT)} | holdings={len(H)} alerts={len(ctx['alerts'])} "
+    print(f"wrote {path.relative_to(ROOT)} | holdings={len(H)} alerts={len(ctx['alerts'])} trades={len(tplan['trades'])} "
           f"missing_prices={ctx['portfolio']['summary']['missing_prices']}")
     return ctx
 
